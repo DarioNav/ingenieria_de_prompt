@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>La Habilidad de Descripción · Ingeniería de Prompts | Poder Judicial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c1a2b;
+    --ink-2:#142a44;
+    --ink-3:#1d3a5c;
+    --paper:#f4efe6;
+    --paper-2:#ece4d2;
+    --paper-3:#e3d8be;
+    --rule:#c6b88b;
+    --gold:#b08a3e;
+    --gold-2:#8a6a26;
+    --accent:#8b1a1a;
+    --muted:#5c6675;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  html,body{background:var(--paper);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body{overflow-x:hidden}
+  h1,h2,h3,h4{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:.005em;color:var(--ink)}
+  em{font-style:italic}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+  /* ---------- PROGRESS ---------- */
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:100;width:0;transition:width .05s}
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    background:rgba(12,26,43,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(176,138,62,.35);
+    color:#e8e2d0;transition:box-shadow .3s;
+  }
+  .topbar-inner{
+    max-width:1240px;margin:0 auto;padding:10px 28px;
+    display:flex;align-items:center;gap:20px;font-size:13px;
+  }
+  .crest{display:flex;align-items:center;gap:12px;font-family:"Cormorant Garamond",serif;font-size:18px;letter-spacing:.04em;color:#f0e8d4}
+  .crest small{display:block;font-family:"Source Sans 3",sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#b9a877;margin-top:2px}
+  .topnav{margin-left:auto;display:flex;gap:18px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .topnav a{color:#d6cdb1;text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:.2s;white-space:nowrap}
+  .topnav a:hover,.topnav a.active{color:#f0e8d4;border-bottom-color:var(--gold)}
+  .menu-btn{display:none;margin-left:auto;background:none;border:none;color:#d6cdb1;cursor:pointer;padding:6px}
+  .mobile-menu{display:none;background:rgba(12,26,43,.97);border-top:1px solid rgba(176,138,62,.25)}
+  .mobile-menu a{display:block;padding:13px 28px;color:#d6cdb1;text-decoration:none;font-size:13px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid rgba(176,138,62,.12)}
+  .mobile-menu a:hover{color:#f0e8d4;background:rgba(176,138,62,.08)}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;height:100vh;min-height:680px;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 70% 30%,rgba(176,138,62,.18),transparent 55%),
+      linear-gradient(180deg,#0a1626 0%,#0c1a2b 60%,#142a44 100%);
+    color:#f0e8d4;
+  }
+  .layer{position:absolute;inset:0;will-change:transform}
+  .hero-photo{width:100%;height:100%;object-fit:cover;opacity:.20;mix-blend-mode:luminosity;filter:sepia(.3) contrast(1.05)}
+  .stars{
+    background-image:
+      radial-gradient(1px 1px at 12% 18%,#d8c98a 50%,transparent 51%),
+      radial-gradient(1px 1px at 28% 64%,#a8966a 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 47% 22%,#e0d29a 50%,transparent 51%),
+      radial-gradient(1px 1px at 62% 78%,#a8966a 50%,transparent 51%),
+      radial-gradient(1px 1px at 78% 36%,#d8c98a 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 58%,#e0d29a 50%,transparent 51%),
+      radial-gradient(1px 1px at 35% 88%,#a8966a 50%,transparent 51%),
+      radial-gradient(1px 1px at 55% 12%,#a8966a 50%,transparent 51%);
+    background-size:100% 100%;opacity:.6;
+  }
+  .grid-bg{
+    background-image:
+      linear-gradient(rgba(176,138,62,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(176,138,62,.06) 1px,transparent 1px);
+    background-size:80px 80px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 75%);
+    mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 75%);
+  }
+  .columns{display:flex;justify-content:space-between;align-items:flex-end;padding:140px 6vw 0;opacity:.18}
+  .columns .col{
+    width:5.5vw;max-width:90px;height:62vh;
+    background:linear-gradient(180deg,rgba(232,224,200,0) 0%,rgba(232,224,200,.35) 6%,rgba(232,224,200,.55) 12%,rgba(232,224,200,.55) 88%,rgba(232,224,200,0) 100%);
+    border-left:1px solid rgba(232,224,200,.35);border-right:1px solid rgba(232,224,200,.35);position:relative;
+  }
+  .columns .col::before,.columns .col::after{
+    content:"";position:absolute;left:-10%;right:-10%;height:14px;
+    background:linear-gradient(180deg,rgba(232,224,200,.55),rgba(232,224,200,.25));
+    border-top:1px solid rgba(232,224,200,.4);border-bottom:1px solid rgba(232,224,200,.4);
+  }
+  .columns .col::before{top:8%}
+  .columns .col::after{bottom:0}
+  .hero-glyph{position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);width:min(560px,72vw);opacity:.10;color:#e8d9a8}
+  .hero-content{
+    position:relative;z-index:5;max-width:1240px;margin:0 auto;padding:160px 28px 0;
+    height:100%;display:flex;flex-direction:column;justify-content:center;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:14px;color:#c9b378;
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;margin-bottom:28px;
+  }
+  .eyebrow .dash{width:42px;height:1px;background:#c9b378}
+  h1.hero-title{font-size:clamp(36px,5.6vw,72px);line-height:1.06;color:#f4ecd2;font-weight:500;max-width:21ch;letter-spacing:-.01em}
+  h1.hero-title em{font-style:italic;color:#d8c282;font-weight:500}
+  .hero-sub{margin-top:32px;font-size:18px;color:#cfc5a8;max-width:58ch;line-height:1.6}
+  .hero-meta{margin-top:48px;display:flex;flex-wrap:wrap;gap:48px;border-top:1px solid rgba(201,179,120,.25);padding-top:28px;max-width:780px}
+  .hero-meta div{display:flex;flex-direction:column;gap:6px}
+  .hero-meta .k{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#9d916e}
+  .hero-meta .v{font-family:"Cormorant Garamond",serif;font-size:21px;color:#f0e8d4}
+  .hero-cta{
+    margin-top:40px;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
+    font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:#0c1a2b;background:#d8c282;padding:14px 26px;border-radius:2px;text-decoration:none;transition:.25s;
+  }
+  .hero-cta:hover{background:#f0e8d4;transform:translateY(-2px)}
+  .hero-scroll{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#a8966a;
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+    display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;
+  }
+  .hero-scroll .line{width:1px;height:38px;background:linear-gradient(180deg,#a8966a,transparent);animation:scrolldot 2.2s ease-in-out infinite}
+  @keyframes scrolldot{0%,100%{opacity:.3;transform:scaleY(.4) translateY(-10px)}50%{opacity:1;transform:scaleY(1) translateY(0)}}
+
+  /* ---------- SECTIONS ---------- */
+  section{position:relative}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+  .section-pad{padding:120px 0}
+  .section-head{display:grid;grid-template-columns:200px 1fr;gap:48px;align-items:start;margin-bottom:64px}
+  .sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--gold-2);text-transform:uppercase;padding-top:18px;border-top:1px solid var(--rule)}
+  .section-head h2{font-size:clamp(32px,3.8vw,50px);line-height:1.08;letter-spacing:-.01em;max-width:24ch}
+  .section-head h2 em{font-style:italic;color:var(--gold-2);font-weight:500}
+  .section-lead{margin-top:18px;font-size:17px;color:var(--muted);max-width:64ch;line-height:1.65}
+
+  /* ---------- APERTURA / TEXT+ART LAYOUT (reused across sections) ---------- */
+  .apertura,.redaccion{background:var(--paper);overflow:hidden}
+  .ap-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:start}
+  .ap-grid p{font-size:17px;line-height:1.78;color:var(--ink-2);margin-bottom:20px;max-width:62ch}
+  .ap-grid p:first-of-type::first-letter{font-family:"Cormorant Garamond",serif;font-size:62px;line-height:.9;float:left;padding:8px 14px 0 0;color:var(--gold-2);font-weight:600}
+  .ap-grid strong{font-weight:600;color:var(--ink)}
+  .ap-grid a{color:var(--gold-2);text-decoration:underline;text-decoration-color:rgba(176,138,62,.4)}
+  .ap-grid ol{margin:6px 0 22px 0;padding-left:0;list-style:none;counter-reset:item;max-width:62ch}
+  .ap-grid ol li{position:relative;padding-left:34px;margin-bottom:10px;font-size:17px;line-height:1.7;color:var(--ink-2);counter-increment:item}
+  .ap-grid ol li::before{content:counter(item);position:absolute;left:0;top:.05em;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--gold-2);border:1px solid var(--rule);width:20px;height:20px;display:flex;align-items:center;justify-content:center}
+  .ap-art{position:sticky;top:120px;display:flex;flex-direction:column;gap:28px}
+  .ap-art img{width:100%;border:1px solid var(--rule);object-fit:cover;aspect-ratio:3/4;background:var(--paper-2)}
+  .quote-panel{border:1px solid var(--rule);background:#fbf7ed;padding:34px 30px;position:relative}
+  .quote-panel::before{content:"\201C";font-family:"Cormorant Garamond",serif;font-size:80px;line-height:1;position:absolute;top:-6px;left:14px;color:var(--gold);opacity:.22}
+  .quote-panel p{font-family:"Cormorant Garamond",serif;font-size:23px;line-height:1.32;color:var(--ink);font-weight:500;padding-top:18px}
+
+  /* ---------- DIFERENCIAS (casos) ---------- */
+  .diferencias{background:var(--paper-2)}
+  .con-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+  .con-card{border:1px solid var(--rule);background:#fbf7ed;display:flex;flex-direction:column;transition:transform .4s ease,box-shadow .4s ease}
+  .con-card:hover{transform:translateY(-6px);box-shadow:0 24px 40px -28px rgba(12,26,43,.4)}
+  .con-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--gold)}
+  .con-card-body{padding:34px 32px}
+  .con-card-body h3{font-size:26px;margin-bottom:14px}
+  .con-card-body p{font-size:16px;line-height:1.72;color:var(--ink-2);margin-bottom:14px}
+  .con-card-body strong{font-weight:600;color:var(--ink)}
+  .case-quote{border:1px solid var(--rule);background:var(--paper-2);padding:20px 22px;margin:14px 0 18px;font-family:"Cormorant Garamond",serif;font-size:18px;line-height:1.45;color:var(--ink-2);font-style:italic}
+  .con-right img{width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--rule);margin-bottom:28px}
+  .def-panel{background:var(--ink);color:#f0e8d4;padding:36px 34px;border-left:3px solid var(--gold)}
+  .def-panel p.lead{font-family:"Source Sans 3",sans-serif;font-size:15.5px;color:#e8e2d0;margin-bottom:14px;line-height:1.6}
+  .def-panel ul{list-style:none;margin:0 0 18px;padding:0}
+  .def-panel ul li{position:relative;padding-left:20px;font-size:14.5px;line-height:1.65;color:#cfc5a8;margin-bottom:8px}
+  .def-panel ul li::before{content:"—";position:absolute;left:0;color:#d8c282}
+  .def-panel .div{width:40px;height:1px;background:rgba(201,179,120,.4);margin:18px 0}
+  .def-panel p.note{font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.3;color:#f4ecd2;font-weight:500;font-style:italic}
+  .def-panel p.note strong{color:#d8c282;font-style:normal}
+
+  .focus-band{margin-top:56px;background:var(--ink);color:#f4ecd2;border-left:3px solid var(--gold);padding:40px 46px;text-align:center;max-width:880px;margin-left:auto;margin-right:auto}
+  .focus-band p{font-family:"Cormorant Garamond",serif;font-size:25px;line-height:1.34;font-weight:500}
+  .focus-band strong{color:#d8c282}
+
+  /* ---------- BUENAS PRÁCTICAS (mod grid) ---------- */
+  .practicas{background:var(--paper)}
+  .mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .mod{background:#fbf7ed;border:1px solid var(--rule);display:flex;flex-direction:column;transition:transform .4s ease,box-shadow .4s ease}
+  .mod:hover{transform:translateY(-6px);box-shadow:0 24px 40px -28px rgba(12,26,43,.4)}
+  .mod-art{position:relative;aspect-ratio:4/3;overflow:hidden;border-bottom:3px solid var(--gold)}
+  .mod-art img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+  .mod:hover .mod-art img{transform:scale(1.06)}
+  .mod-tag{position:absolute;top:16px;left:16px;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);background:rgba(244,236,210,.92);padding:6px 12px;border:1px solid var(--rule)}
+  .mod-body{padding:26px 26px 28px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .mod-body h3{font-size:23px;line-height:1.15}
+  .mod-body p{font-size:14.5px;line-height:1.68;color:var(--ink-2);flex:1}
+  .mod-body strong{font-weight:600;color:var(--ink)}
+
+  /* ---------- TÉCNICAS (dark) ---------- */
+  .tecnicas{background:var(--ink);color:#e8e2d0;position:relative;overflow:hidden}
+  .tecnicas::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(176,138,62,.18),transparent 50%),radial-gradient(ellipse at 10% 90%,rgba(176,138,62,.12),transparent 55%);pointer-events:none}
+  .tecnicas .wrap{position:relative;z-index:2}
+  .tecnicas .sec-num{color:#c9b378;border-top-color:rgba(201,179,120,.35)}
+  .tecnicas h2{color:#f4ecd2}
+  .tecnicas h2 em{color:#d8c282}
+  .tecnicas .section-lead{color:#b9b09a}
+  .tecnicas .section-lead strong{color:#e8d9a8}
+  .dband{position:relative;margin-bottom:48px;border:1px solid rgba(201,179,120,.25);overflow:hidden;height:240px}
+  .dband img{width:100%;height:100%;object-fit:cover;opacity:.55;filter:sepia(.2)}
+  .dband::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,26,43,.9) 0%,rgba(12,26,43,.5) 50%,rgba(12,26,43,.7) 100%)}
+  .dband-cap{position:absolute;left:40px;bottom:30px;z-index:2;color:#f4ecd2;font-family:"Cormorant Garamond",serif;font-size:24px;line-height:1.3;max-width:34ch}
+  .dband-cap .mono{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#d8c282;margin-bottom:10px}
+  .d-list{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(201,179,120,.18);border:1px solid rgba(201,179,120,.18)}
+  .d{background:#0d1d33;padding:36px 32px;display:grid;grid-template-columns:56px 1fr;gap:22px;align-items:start;transition:background .3s}
+  .d:hover{background:#102545}
+  .d-mark{width:52px;height:52px;border:1.5px solid #c9b378;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif;font-size:21px;color:#d8c282;flex-shrink:0}
+  .d .num{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.22em;color:#c9b378;text-transform:uppercase;margin-bottom:4px}
+  .d h3{font-size:22px;color:#f4ecd2;font-weight:500;line-height:1.2}
+  .d .es{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9d916e;margin-bottom:10px}
+  .d p{font-size:14.5px;color:#cfc5a8;line-height:1.6}
+  .codebox{background:#0a1626;border:1px solid rgba(201,179,120,.3);padding:14px 16px;margin-top:10px}
+  .codebox p{font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.7;color:#d8c282;margin-bottom:8px}
+  .codebox p:last-child{margin-bottom:0}
+  .d-sub{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(201,179,120,.25)}
+  .d-sub .term{font-family:"Cormorant Garamond",serif;font-size:18px;color:#f0e8d4;font-weight:500}
+  .d-sub .gap{display:block;font-size:12.5px;color:#9d916e;font-style:italic;margin-top:2px}
+
+  /* ---------- TÁCTICAS (lista) ---------- */
+  .tacticas{background:var(--paper-2)}
+  .tact-band{position:relative;margin-bottom:40px;border:1px solid var(--rule);overflow:hidden;height:200px}
+  .tact-band img{width:100%;height:100%;object-fit:cover;filter:sepia(.15)}
+  .tact-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(236,228,210,.95) 0%,rgba(236,228,210,.55) 48%,rgba(236,228,210,.78) 100%)}
+  .tact-band-cap{position:absolute;left:36px;bottom:26px;z-index:2;color:var(--ink);font-family:"Cormorant Garamond",serif;font-size:23px;line-height:1.3;max-width:34ch}
+  .tact-band-cap .mono{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-2);margin-bottom:10px}
+  .tact-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .tact-row{display:flex;align-items:flex-start;gap:16px;background:#fbf7ed;border:1px solid var(--rule);padding:20px 22px}
+  .tact-row .tn{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--gold-2);border:1px solid var(--rule);width:30px;height:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .tact-row p{font-size:15.5px;line-height:1.6;color:var(--ink-2)}
+  .tact-row strong{color:var(--ink);font-weight:600}
+
+  /* ---------- PROMPT PERFECTO (ladder) ---------- */
+  .perfecto{background:var(--paper)}
+  .perf-grid{display:grid;grid-template-columns:1fr .8fr;gap:72px;align-items:start}
+  .ladder{display:flex;flex-direction:column}
+  .step{display:grid;grid-template-columns:64px 1fr;gap:22px;padding:22px 0;border-bottom:1px solid var(--rule)}
+  .step:first-child{padding-top:0}
+  .step:last-child{border-bottom:none}
+  .step-num{font-family:"Cormorant Garamond",serif;font-size:32px;color:var(--gold-2);font-weight:600;line-height:1}
+  .step h3{font-size:21px;margin-bottom:6px}
+  .step p{font-size:15px;line-height:1.65;color:var(--ink-2)}
+  .perf-art{position:sticky;top:120px;display:flex;flex-direction:column;gap:28px}
+  .perf-art img{width:100%;border:1px solid var(--rule);object-fit:cover;aspect-ratio:3/4;background:var(--paper-2)}
+
+  .close-band{margin-top:56px;text-align:center}
+  .close-band img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin:0 auto 24px;display:block}
+  .close-band p{font-family:"Cormorant Garamond",serif;font-size:27px;line-height:1.3;color:var(--ink);font-weight:500;max-width:26ch;margin:0 auto}
+  .close-band p em{color:var(--gold-2)}
+
+  /* ---------- ORNAMENT ---------- */
+  .ornament{display:flex;align-items:center;justify-content:center;gap:20px;color:var(--gold);padding:48px 0}
+  .ornament .ln{flex:1;max-width:160px;height:1px;background:linear-gradient(90deg,transparent,var(--rule),transparent)}
+  .ornament .di{width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:#a8966a;padding:60px 0 40px;border-top:3px solid var(--gold)}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:48px;align-items:start}
+  .foot-grid h5{font-family:"Cormorant Garamond",serif;color:#f0e8d4;font-size:20px;font-weight:500;margin-bottom:14px;letter-spacing:.02em}
+  .foot-grid p,.foot-grid li{font-size:13.5px;line-height:1.7;color:#9d916e}
+  .foot-grid ul{list-style:none}
+  .foot-crest{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .foot-bottom{margin-top:48px;padding-top:24px;border-top:1px solid rgba(176,138,62,.25);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:11.5px;font-family:"JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#7a6f4f}
+
+  /* ---------- REVEAL ---------- */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.25,1,.5,1),transform .9s cubic-bezier(.25,1,.5,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 980px){
+    .topnav{display:none}
+    .menu-btn{display:block}
+    .section-head{grid-template-columns:1fr;gap:18px}
+    .ap-grid{grid-template-columns:1fr;gap:40px}
+    .ap-art{position:relative;top:0}
+    .con-grid{grid-template-columns:1fr;gap:32px}
+    .mod-grid{grid-template-columns:1fr}
+    .d-list{grid-template-columns:1fr}
+    .tact-grid{grid-template-columns:1fr}
+    .perf-grid{grid-template-columns:1fr;gap:40px}
+    .perf-art{position:relative;top:0}
+    .foot-grid{grid-template-columns:1fr;gap:32px}
+    .columns{padding:140px 4vw 0}
+    .hero-meta{gap:28px}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<!-- TOPBAR -->
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="crest">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#c9b378" stroke-width="1.4" aria-hidden="true">
+        <line x1="20" y1="6" x2="20" y2="34"/>
+        <line x1="10" y1="34" x2="30" y2="34"/>
+        <circle cx="20" cy="6" r="1.8" fill="#c9b378"/>
+        <line x1="20" y1="10" x2="8" y2="14"/>
+        <line x1="20" y1="10" x2="32" y2="14"/>
+        <path d="M3 17 L8 14 L13 17 L11.5 22 Q8 24 4.5 22 Z"/>
+        <path d="M27 17 L32 14 L37 17 L35.5 22 Q32 24 28.5 22 Z"/>
+      </svg>
+      <div>IA aplicada a la práctica judicial
+        <small>Poder Judicial · Capacitación</small>
+      </div>
+    </div>
+    <nav class="topnav">
+      <a href="#apertura">Apertura</a>
+      <a href="#diferencias">Diferencias</a>
+      <a href="#redaccion">Redacción</a>
+      <a href="#tacticas">Tácticas</a>
+      <a href="#practicas">Buenas Prácticas</a>
+      <a href="#tecnicas">Técnicas</a>
+      <a href="#perfecto">Prompt Perfecto</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Menú">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#apertura">Apertura</a>
+    <a href="#diferencias">Diferencias</a>
+    <a href="#redaccion">Redacción</a>
+    <a href="#tacticas">Tácticas</a>
+    <a href="#practicas">Buenas Prácticas</a>
+    <a href="#tecnicas">Técnicas</a>
+    <a href="#perfecto">Prompt Perfecto</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <img class="layer hero-photo" data-speed="0.12" src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1600&q=80" alt="Estantería de libros jurídicos en penumbra" loading="eager" />
+  <div class="layer stars" data-speed="0.18"></div>
+  <div class="layer grid-bg" data-speed="0.30"></div>
+
+  <div class="layer columns" data-speed="0.10" aria-hidden="true">
+    <div class="col"></div><div class="col"></div><div class="col"></div>
+    <div class="col"></div><div class="col"></div><div class="col"></div>
+  </div>
+
+  <svg class="hero-glyph layer" data-speed="0.45" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width=".7" aria-hidden="true">
+    <circle cx="100" cy="100" r="92"/>
+    <circle cx="100" cy="100" r="68"/>
+    <line x1="100" y1="12" x2="100" y2="188"/>
+    <line x1="12" y1="100" x2="188" y2="100"/>
+    <line x1="100" y1="40" x2="40" y2="60"/>
+    <line x1="100" y1="40" x2="160" y2="60"/>
+    <circle cx="40" cy="60" r="2"/>
+    <circle cx="160" cy="60" r="2"/>
+    <path d="M22 66 L40 60 L58 66 L52 84 Q40 90 28 84 Z"/>
+    <path d="M142 66 L160 60 L178 66 L172 84 Q160 90 148 84 Z"/>
+    <circle cx="100" cy="36" r="3" fill="#c9b378"/>
+  </svg>
+
+  <svg class="layer" data-speed="0.65" style="opacity:.22;color:#c9b378" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width=".6">
+      <circle cx="180" cy="220" r="3" fill="#c9b378"/>
+      <circle cx="320" cy="160" r="3" fill="#c9b378"/>
+      <circle cx="460" cy="280" r="3" fill="#c9b378"/>
+      <circle cx="980" cy="180" r="3" fill="#c9b378"/>
+      <circle cx="1080" cy="320" r="3" fill="#c9b378"/>
+      <circle cx="900" cy="520" r="3" fill="#c9b378"/>
+      <circle cx="220" cy="620" r="3" fill="#c9b378"/>
+      <circle cx="380" cy="700" r="3" fill="#c9b378"/>
+      <line x1="180" y1="220" x2="320" y2="160"/>
+      <line x1="320" y1="160" x2="460" y2="280"/>
+      <line x1="980" y1="180" x2="1080" y2="320"/>
+      <line x1="1080" y1="320" x2="900" y2="520"/>
+      <line x1="220" y1="620" x2="380" y2="700"/>
+      <line x1="460" y1="280" x2="900" y2="520"/>
+    </g>
+  </svg>
+
+  <div class="hero-content layer" data-speed="-0.08">
+    <div class="eyebrow"><span class="dash"></span>Parte 2 · La competencia de Descripción</div>
+    <h1 class="hero-title">La habilidad de Descripción<br><em>¿y la ingeniería de prompts?</em></h1>
+    <p class="hero-sub">Diseñar instrucciones efectivas no es un acto de fe: es una disciplina que combina arte y método para obtener resultados útiles y consistentes de un LLM en el trabajo judicial.</p>
+    <div class="hero-meta">
+      <div><span class="k">Destinatarios</span><span class="v">Magistrados · Funcionarios · Agentes</span></div>
+      <div><span class="k">Enfoque</span><span class="v">Ingeniería y técnicas de prompting</span></div>
+      <div><span class="k">Base</span><span class="v">Lee Boonstra (2025) · Laredo et al. (2024)</span></div>
+    </div>
+    <a href="#apertura" class="hero-cta">Comenzar la lectura →</a>
+  </div>
+
+  <div class="hero-scroll"><span>Desplazar</span><span class="line"></span></div>
+</section>
+
+<!-- ============ APERTURA / ADVERTENCIA PRELIMINAR ============ -->
+<section class="apertura section-pad" id="apertura">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="sec-num">A · 01 / La ingeniería de prompts</div>
+      <div>
+        <h2>Una disciplina <em>empírica</em></h2>
+      </div>
+    </div>
+
+    <div class="ap-grid">
+      <div class="reveal">
+        <p>La ingeniería de prompts es una disciplina empírica, que comprende una serie de buenas prácticas y recomendaciones de uso para incrementar la precisión y las respuestas de los LLM.</p>
+        <p>Los prompts permiten a los LLM adaptarse a nuevos dominios, proporcionando contexto específico. Además, permiten probar rápidamente varias instrucciones y, de acuerdo a sus resultados, ajustarlas de forma inmediata. Otro aspecto destacable es la transparencia, ya que los prompts son legibles en lenguaje natural, mostrando exactamente qué información recibe el modelo.</p>
+        <p><strong>Los inicios.</strong> La primera vez que se utilizó el término fue al estudiar un sistema de IA de reconocimiento de imágenes llamado CLIP (<a href="https://arxiv.org/pdf/2103.00020" target="_blank" rel="noopener">Radford et al., &ldquo;Learning Transferable Visual Models From Natural Language Supervision&rdquo;, 2021</a>). En vez de pedirle al modelo que clasifique una imagen contra una sola palabra (&ldquo;pájaro&rdquo;, &ldquo;gato&rdquo;), probaron oraciones tipo plantilla. Los investigadores encontraron que CLIP tenía problemas cuando las etiquetas eran una sola palabra sin contexto, porque el modelo aprendió de descripciones completas, no de palabras sueltas.</p>
+        <p>Reynolds &amp; McDonell (<a href="https://arxiv.org/pdf/2102.07350" target="_blank" rel="noopener">&ldquo;Prompt Programming for Large Language Models: Beyond the Few-Shot Paradigm&rdquo;, 2021</a>) detectaron que el prompt no le enseña algo nuevo a la IA, sino que funciona como una especie de código que activa o dirige una capacidad ya latente.</p>
+        <p>A partir de allí se extrapolaron algunas técnicas que se transmitieron al público en general para que puedan tener interacciones más útiles con un modelo de IA generativa.</p>
+      </div>
+
+      <div class="ap-art reveal">
+        <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80" alt="Persona escribiendo notas a mano junto a una laptop" loading="lazy" />
+        <div class="quote-panel">
+          <p>El prompt no le enseña algo nuevo a la IA: funciona como un código que activa una capacidad ya latente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="ornament"><span class="ln"></span><span class="di"></span><span class="ln"></span></div></div>
+
+<!-- ============ DIFERENCIAS: TÉCNICA VS. INGENIERÍA ============ -->
+<section class="diferencias section-pad" id="diferencias">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="sec-num">B · 02 / Caso comparado</div>
+      <div>
+        <h2>Una técnica <em>no es</em> una disciplina</h2>
+        <p class="section-lead">Una técnica de prompting mejora una interacción puntual. La ingeniería de prompts diseña y valida un sistema de interacción repetible. La diferencia se entiende mejor con dos casos.</p>
+      </div>
+    </div>
+
+    <div class="con-grid">
+      <div class="con-card reveal">
+        <img src="https://images.unsplash.com/photo-1682420636597-0786f3406a94?auto=format&fit=crop&w=1280&q=80" alt="Abogado usando una IA conversacional en su computadora" loading="lazy" />
+        <div class="con-card-body">
+          <h3>Caso 1 · Técnica de prompting</h3>
+          <p>Un abogado le dice a una IA:</p>
+          <div class="case-quote">&ldquo;Te voy a proporcionar una demanda y su contestación. Identificá los hechos controvertidos, separalos de los reconocidos y presentalos en una tabla con tres columnas: hecho, postura de la actora y postura de la demandada.&rdquo;</div>
+          <p><em>Eso es una buena técnica de prompting.</em> Hay contexto, objetivo, límites y formato de salida.</p>
+        </div>
+      </div>
+
+      <div class="con-right reveal">
+        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=700&q=80" alt="Equipo de trabajo reunido alrededor de una mesa" loading="lazy" />
+        <div class="def-panel">
+          <p class="lead"><strong style="color:#d8c282">Caso 2 · Ingeniería de prompts.</strong> Un juzgado quiere utilizar IA para identificar automáticamente los hechos controvertidos. Entonces:</p>
+          <ul>
+            <li>define qué debe entenderse por &ldquo;hecho controvertido&rdquo; y &ldquo;hecho reconocido&rdquo;;</li>
+            <li>elabora una guía de criterios para la clasificación;</li>
+            <li>reúne 100 expedientes reales anonimizados con demandas y contestaciones;</li>
+            <li>establece la respuesta esperada;</li>
+            <li>diseña y prueba distintas versiones del prompt;</li>
+            <li>mide la precisión de cada versión y registra los errores más frecuentes;</li>
+            <li>verifica si el rendimiento cambia según el tipo de proceso o la complejidad del expediente;</li>
+            <li>incorpora revisión humana para validar las respuestas de la IA;</li>
+            <li>documenta y versiona el prompt definitivo para su utilización institucional.</li>
+          </ul>
+          <div class="div"></div>
+          <p class="note">Una técnica de prompting mejora una interacción. <strong>La ingeniería de prompts diseña y valida un sistema de interacción repetible.</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="ornament"><span class="ln"></span><span class="di"></span><span class="ln"></span></div></div>
+
+<!-- ============ REDACCIÓN Y UTILIDAD ============ -->
+<section class="redaccion section-pad" id="redaccion">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="sec-num">B · 03 / Redacción y utilidad</div>
+      <div>
+        <h2>Entre el <em>arte</em> y la ciencia</h2>
+      </div>
+    </div>
+
+    <div class="ap-grid">
+      <div class="reveal">
+        <p>Un prompt (estímulo, en inglés) puede consistir en una pregunta, una instrucción o simplemente un texto. Estos prompts pueden usarse para una amplia variedad de tareas, como la generación y resumen de texto, extracción de información, clasificación de texto, traducción de lenguaje y elaboración de código informático.</p>
+        <p>Desde un punto de vista técnico, un LLM utiliza al prompt como referencia para predecir la respuesta adecuada. Por lo tanto, se espera que prompts mal escritos puedan generar alucinaciones, respuestas ambiguas y una calidad general deficiente en la respuesta generada, mientras que prompts de buena calidad tienen mayor probabilidad de guiar la salida del LLM hacia el resultado deseado.</p>
+        <p>Debido a que las respuestas de los LLM no son deterministas, se dice que redactar un prompt eficaz constituye una combinación entre el arte y la ciencia. Se trata de un proceso iterativo que consiste en hacer ajustes para encontrar la estructura adecuada del prompt en relación con la tarea.</p>
+        <p>A partir de allí conviene apoyarse en tácticas concretas de redacción y, luego, en buenas prácticas de uso más generales —que se abordan a continuación.</p>
+      </div>
+
+      <div class="ap-art reveal">
+        <img src="https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=700&q=80" alt="Espacio de trabajo con laptop y café" loading="lazy" />
+        <div class="quote-panel">
+          <p>Redactar un prompt eficaz es una combinación entre el arte y la ciencia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="ornament"><span class="ln"></span><span class="di"></span><span class="ln"></span></div></div>
+
+<!-- ============ TÁCTICAS DE PROMPTING ============ -->
+<section class="tacticas section-pad" id="tacticas">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="sec-num">B · 04 / Tácticas de prompting</div>
+      <div>
+        <h2>Seis hábitos <em>de redacción</em></h2>
+        <p class="section-lead">Recursos prácticos y de bajo costo que mejoran cualquier prompt, independientemente de la técnica que se utilice.</p>
+      </div>
+    </div>
+
+    <div class="tact-band reveal">
+      <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1280&q=80" alt="Dos personas dialogando en una mesa de trabajo" loading="lazy" />
+      <div class="tact-band-cap"><span class="mono">Dialogar con el modelo</span> tácticas simples que se combinan entre sí, sin requerir ninguna técnica avanzada</div>
+    </div>
+
+    <div class="tact-grid">
+      <div class="tact-row reveal d1"><span class="tn mono">01</span><p>Usar capturas de pantalla.</p></div>
+      <div class="tact-row reveal d1"><span class="tn mono">02</span><p><strong>Ordenar la interacción:</strong> indicar la secuencia de pasos a seguir.</p></div>
+      <div class="tact-row reveal d2"><span class="tn mono">03</span><p><strong>Dialogar:</strong> pedir a la IA que haga preguntas de a una, para responder de la mejor manera.</p></div>
+      <div class="tact-row reveal d2"><span class="tn mono">04</span><p><strong>Usar delimitadores de texto:</strong> comillas, corchetes, etc., para distinguir partes del prompt.</p></div>
+      <div class="tact-row reveal d3"><span class="tn mono">05</span><p><strong>Separar párrafos</strong> (Shift+Enter).</p></div>
+      <div class="tact-row reveal d3"><span class="tn mono">06</span><p><strong>Indicar la tarea al principio:</strong> &ldquo;Escribe&rdquo;, &ldquo;Clasifica&rdquo;, &ldquo;Resume&rdquo;, &ldquo;Traduce&rdquo;, &ldquo;Ordena&rdquo;, etc.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="ornament"><span class="ln"></span><span class="di"></span><span class="ln"></span></div></div>
+
+<!-- ============ BUENAS PRÁCTICAS ============ -->
+<section class="practicas section-pad" id="practicas">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="sec-num">B · 05 / Buenas prácticas</div>
+      <div>
+        <h2>Cinco recomendaciones <em>de uso</em></h2>
+        <p class="section-lead">Estas recomendaciones están basadas en criterios de generalidad y expectativa de persistencia.</p>
+      </div>
+    </div>
+
+    <div class="mod-grid">
+      <div class="mod reveal d1">
+        <div class="mod-art">
+          <img src="https://images.unsplash.com/photo-1555255707-c07966088b7b?auto=format&fit=crop&w=600&q=80" alt="Lupa sobre un documento" loading="lazy" />
+          <span class="mod-tag">Recomendación 01</span>
+        </div>
+        <div class="mod-body">
+          <h3>Ser específico respecto del resultado esperado</h3>
+          <p>Brindar detalles específicos en el prompt ayuda a los LLM a concentrarse en los aspectos relevantes, mejorando así la precisión general de la respuesta (Lee Boonstra, 2025). Las especificidades consisten en precisar cómo debería ser la respuesta, el tono y el formato en el cual debe responder (lista con viñetas, tabla, en prosa, etc).</p>
+        </div>
+      </div>
+
+      <div class="mod reveal d2">
+        <div class="mod-art">
+          <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=600&q=80" alt="Laptop abierta con una taza de café" loading="lazy" />
+          <span class="mod-tag">Recomendación 02</span>
+        </div>
+        <div class="mod-body">
+          <h3>Brindar contexto</h3>
+          <p>Proporcionar detalles específicos o información de fondo relevante ayuda al modelo a entender las sutilezas de lo que se le está pidiendo y a adaptar la respuesta en consecuencia (Lee, 2025). Pensar en el LLM como un empleado brillante pero muy nuevo: cuanto más precisamente se explique, mejor será la respuesta.</p>
+        </div>
+      </div>
+
+      <div class="mod reveal d3">
+        <div class="mod-art">
+          <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80" alt="Escalera en perspectiva" loading="lazy" />
+          <span class="mod-tag">Recomendación 03</span>
+        </div>
+        <div class="mod-body">
+          <h3>Evaluar e iterar</h3>
+          <p>Antes de utilizar cualquier información, texto o material generado por IA, es imperativo evaluar críticamente que el resultado sea preciso, imparcial, pertinente y coherente. Si no es lo que se busca, conviene iterar el proceso hasta lograr un resultado óptimo (Google, s.f.).</p>
+        </div>
+      </div>
+
+      <div class="mod reveal d4">
+        <div class="mod-art">
+          <img src="https://images.unsplash.com/photo-1593642634367-d91a135587b5?auto=format&fit=crop&w=600&q=80" alt="Mano robótica y mano humana acercándose" loading="lazy" />
+          <span class="mod-tag">Recomendación 04</span>
+        </div>
+        <div class="mod-body">
+          <h3>Sugerir que el LLM no responda ante desconocimiento</h3>
+          <p>Indicarle a un LLM que no emita una respuesta asertiva cuando no está seguro o no tiene suficiente información hace menos probable que genere respuestas inexactas o alucinaciones (Laredo et al., 2024).</p>
+        </div>
+      </div>
+
+      <div class="mod reveal d5">
+        <div class="mod-art">
+          <img src="https://images.unsplash.com/photo-1496171367470-9ed9a91ea931?auto=format&fit=crop&w=600&q=80" alt="Lámpara encendida sobre fondo oscuro" loading="lazy" />
+          <span class="mod-tag">Recomendación 05</span>
+        </div>
+        <div class="mod-body">
+          <h3>Usar instrucciones en lugar de restricciones</h3>
+          <p>Centrarse en instrucciones positivas resulta más eficaz que establecer restricciones (Lee, 2025): comunican de forma directa el resultado deseado y favorecen la flexibilidad. Las restricciones siguen siendo valiosas para evitar contenido perjudicial o exigir un formato definido.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TÉCNICAS DE PROMPTING ============ -->
+<section class="tecnicas section-pad" id="tecnicas">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="sec-num">B · 06 / Técnicas de prompting</div>
+      <div>
+        <h2>Cuatro maneras de <em>guiar el razonamiento</em></h2>
+        <p class="section-lead">Más allá de las recomendaciones generales, existen técnicas puntuales para estructurar cómo el modelo razona antes de responder.</p>
+      </div>
+    </div>
+
+    <div class="dband reveal">
+      <img src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?auto=format&fit=crop&w=1280&q=80" alt="Representación abstracta de una red neuronal" loading="lazy" />
+      <div class="dband-cap"><span class="mono">Estructura del razonamiento</span> cada técnica ordena los pasos del modelo de un modo distinto</div>
+    </div>
+
+    <div class="d-list">
+      <div class="d reveal d1">
+        <div class="d-mark">01</div>
+        <div>
+          <div class="num">Técnica</div>
+          <h3>Chain of Thought</h3>
+          <div class="es">Cadena de pensamientos</div>
+          <p>Introducida por Wei et al. (2022b), permite a los LLM resolver un problema como una serie de pasos intermedios que imitan un proceso de pensamiento antes de dar una respuesta final. Se utiliza para tareas que requieren pensar detenidamente: matemáticas complejas, análisis de varios pasos, redacción de documentos complejos o decisiones con múltiples factores (Anthropic, 2024). Aporta además mayor interpretabilidad, al explicitar los pasos de razonamiento (Lee, 2025).</p>
+        </div>
+      </div>
+
+      <div class="d reveal d2">
+        <div class="d-mark">02</div>
+        <div>
+          <div class="num">Técnica</div>
+          <h3>Least to most</h3>
+          <div class="es">De lo más simple a lo más complejo</div>
+          <p>Zhou et al. (2023) propusieron este enfoque para problemas complejos y de gran entidad, en dos etapas: 1) Descomposición — dividir un problema complejo en una lista de subproblemas más simples; 2) Resolución secuencial — resolver estos subproblemas en orden, de modo que la solución de cada uno se vea facilitada por las respuestas anteriores.</p>
+        </div>
+      </div>
+
+      <div class="d reveal d3">
+        <div class="d-mark">03</div>
+        <div>
+          <div class="num">Técnica</div>
+          <h3>Ingeniería reversa</h3>
+          <div class="es">Reverse engineering</div>
+          <p>Consiste en mostrar a un modelo de IA generativa un resultado deseado, para que el sistema lo replique.</p>
+          <div class="codebox">
+            <p>— Actúa como un experto en ingeniería reversa. Analiza la estructura y estilo de esta sentencia.</p>
+            <p>— Teniendo en cuenta el estilo de redacción analizado, redacta cuatro párrafos para una sentencia teniendo en cuenta estos argumentos: {ARGUMENTOS}.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="d reveal d4">
+        <div class="d-mark">04</div>
+        <div>
+          <div class="num">Técnica</div>
+          <h3>Autoprompting</h3>
+          <div class="es">Self-prompting</div>
+          <p>Consiste en solicitar al modelo de IA que genere un prompt para realizar una tarea específica.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="ornament"><span class="ln"></span><span class="di"></span><span class="ln"></span></div></div>
+
+<!-- ============ PROMPT PERFECTO ============ -->
+<section class="perfecto section-pad" id="perfecto">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="sec-num">B · 07 / &ldquo;Prompt Perfecto&rdquo;</div>
+      <div>
+        <h2>Nueve componentes, <em>un solo orden</em></h2>
+        <p class="section-lead">Laredo et al. (2024) sugirieron los componentes que deberían integrar un prompt estructurado, y el orden recomendado en el que deberían aparecer.</p>
+      </div>
+    </div>
+
+    <div class="perf-grid">
+      <div class="ladder reveal">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div><h3>Rol o contexto de área</h3><p>Asignar al LLM un rol o personaje para definir de manera general el campo o la materia sobre la que trabajará el sistema.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div><h3>Contexto del tono</h3><p>Establecer un tono para la conversación, el cual puede ser amistoso, profesional, así como reflexivo o riguroso.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div><h3>Datos de fondo</h3><p>Implica suministrar documentos e imágenes con el fin de proporcionar toda la información necesaria para que el LLM complete su tarea.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div><h3>Descripción detallada de la tarea y reglas</h3><p>Proporcionar reglas detalladas sobre la interacción del LLM con sus usuarios, de manera de ordenar la conversación.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">05</div>
+          <div><h3>Ejemplos</h3><p>Proporcionar ejemplos de la resolución de la tarea para que el LLM aprenda de ellos.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">06</div>
+          <div><h3>Descripción o solicitud inmediata de la tarea</h3><p>Describir la tarea específica a cumplir dentro de los roles y tareas asignados al LLM.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">07</div>
+          <div><h3>Pensar paso a paso</h3><p>Si es necesario, pedir al LLM que se tome un tiempo para pensar o que piense paso a paso.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">08</div>
+          <div><h3>Formato de salida</h3><p>Proporcionar detalles sobre el formato de la salida, por ejemplo en prosa, viñetas o cuadros.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">09</div>
+          <div><h3>Respuesta predefinida</h3><p>Si es necesario, predefinir la respuesta del LLM para que sea más concisa o fundamentada.</p></div>
+        </div>
+      </div>
+
+      <div class="perf-art reveal">
+        <img src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=700&q=80" alt="Textura abstracta de líneas y nodos digitales" loading="lazy" />
+        <div class="quote-panel">
+          <p>El orden no es decorativo: cada componente prepara el terreno para el siguiente.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="close-band reveal">
+      <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=120&h=120&q=80" alt="Pantalla con líneas de código" loading="lazy" />
+      <p>Un buen prompt no es un acto de fe: <em>es un diseño.</em></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-crest">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="#c9b378" stroke-width="1.4" aria-hidden="true">
+            <line x1="20" y1="6" x2="20" y2="34"/><line x1="10" y1="34" x2="30" y2="34"/>
+            <circle cx="20" cy="6" r="1.8" fill="#c9b378"/>
+            <line x1="20" y1="10" x2="8" y2="14"/><line x1="20" y1="10" x2="32" y2="14"/>
+            <path d="M3 17 L8 14 L13 17 L11.5 22 Q8 24 4.5 22 Z"/>
+            <path d="M27 17 L32 14 L37 17 L35.5 22 Q32 24 28.5 22 Z"/>
+          </svg>
+          <h5 style="margin:0">La Habilidad de Descripción · ¿Y la Ingeniería de Prompts?</h5>
+        </div>
+        <p>Segunda parte del marco de IA Fluency para magistrados, funcionarios y agentes administrativos: cómo redactar, estructurar y validar instrucciones para obtener resultados útiles y consistentes de un LLM.</p>
+      </div>
+      <div>
+        <h5>Contenido</h5>
+        <ul>
+          <li>La ingeniería de prompts · Los inicios</li>
+          <li>Técnica vs. ingeniería de prompts</li>
+          <li>Redacción de prompts</li>
+          <li>Tácticas de prompting</li>
+          <li>Buenas prácticas</li>
+          <li>Técnicas de prompting</li>
+          <li>El &ldquo;Prompt Perfecto&rdquo;</li>
+        </ul>
+      </div>
+      <div>
+        <h5>Referencia</h5>
+        <ul>
+          <li>Lee Boonstra (2025)</li>
+          <li>Laredo et al. (2024)</li>
+          <li>Radford et al., CLIP (2021)</li>
+          <li>Reynolds &amp; McDonell (2021)</li>
+          <li>Wei et al. (2022b) · Zhou et al. (2023)</li>
+          <li>GPT · Explicador de capturas</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Documento didáctico · Parte 2</span>
+      <span>IA aplicada a la práctica judicial</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Parallax (hero layers)
+(function(){
+  const layers = Array.from(document.querySelectorAll('[data-speed]'));
+  let ticking = false;
+  function update(){
+    const scrollY = window.scrollY;
+    const vh = window.innerHeight;
+    for (const el of layers){
+      const speed = parseFloat(el.dataset.speed) || 0;
+      const rect = el.getBoundingClientRect();
+      const offset = (rect.top + rect.height/2 - vh/2);
+      const y = -offset * speed;
+      if (el.classList.contains('hero-content')){
+        el.style.transform = `translateY(${y * 0.6}px)`;
+      } else if (el.classList.contains('hero-glyph')){
+        el.style.transform = `translate(-50%,calc(-58% + ${y*0.4}px)) rotate(${scrollY*0.02}deg)`;
+      } else {
+        el.style.transform = `translate3d(0, ${y}px, 0)`;
+      }
+    }
+    ticking = false;
+  }
+  function onScroll(){ if(!ticking){ requestAnimationFrame(update); ticking = true; } }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+
+// Progress bar + topbar shadow
+window.addEventListener('scroll', () => {
+  const s = document.documentElement.scrollTop;
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (s / h * 100) + '%';
+  document.getElementById('topbar').style.boxShadow = window.scrollY > 60 ? '0 1px 14px rgba(0,0,0,.25)' : 'none';
+});
+
+// Reveal on scroll
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Active nav link
+const sects = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.topnav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sects.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+  links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
+});
+
+// Mobile menu
+const menuBtn = document.getElementById('menuBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+menuBtn.addEventListener('click', () => {
+  mobileMenu.style.display = mobileMenu.style.display === 'block' ? 'none' : 'block';
+});
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.style.display = 'none'));
+</script>
+</body>
+</html>
